@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+from typing import Optional
 from urllib.parse import quote_plus
 
 from pydantic import BaseModel, Field, field_validator
@@ -12,7 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 class ConnectionConfig(BaseModel):
     dialect: str = Field(..., description="sqlite | postgresql | mysql")
     host: str = ""
-    port: int | None = None
+    port: Optional[int] = None
     database: str = Field(..., description="SQLite 为文件路径，其它为库名")
     username: str = ""
     password: str = ""
