@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>askbase · 问数</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><rect x="3" y="5" width="26" height="22" rx="6" stroke="currentColor" stroke-width="2"/><path d="M3 12h26M3 19h26" stroke="currentColor" stroke-width="1.4" opacity=".5"/><circle cx="10" cy="8.5" r="1.1" fill="currentColor"/><circle cx="10" cy="15.5" r="1.1" fill="currentColor"/><circle cx="10" cy="22.5" r="1.1" fill="currentColor"/><path d="M19 21.5l4-8 4 8M20.2 19h5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">askbase</span>
+      <span class="brand-cn">问数</span>
+    </div>
+    <span class="tagline">用大白话问自己的数据库 · AI 只读、不改，答案带出处</span>
+    <span class="pill pill-safe">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8l5 2v3.6c0 3-2 5.4-5 6.8-3-1.4-5-3.8-5-6.8V3.8l5-2z" stroke="currentColor" stroke-width="1.4"/><path d="M5.7 8l1.6 1.6L10.5 6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      只读模式
+    </span>
+  </header>
+
+  <main>
+    <!-- ============ 屏 1：连接 ============ -->
+    <section id="view-connect" class="view active">
+      <div class="page-head">
+        <div>
+          <h1>先连接你的库</h1>
+          <p class="sub">第一步不是聊天框，是只读账号。这一步决定了你信不信它。</p>
+        </div>
+      </div>
+
+      <div class="trust-banner">
+        <div class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8l7.5 3v6c0 4.6-3 8.3-7.5 10.4C7.5 20.1 4.5 16.4 4.5 11.8v-6l7.5-3z" stroke="currentColor" stroke-width="1.6"/><path d="M8.6 12l2.3 2.3 4.6-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <strong>离开你机器的，只有表结构，不是你的数据。</strong>
+          <p>默认只发送表名、字段、类型、注释与枚举值。脱敏样本默认关闭，开启后最多 20 行。</p>
+        </div>
+      </div>
+
+      <form id="connect-form" class="card form-card">
+        <div class="form-grid">
+
+          <fieldset class="group">
+            <legend><span class="step">1</span> 数据库</legend>
+            <label class="field">
+              <span>数据库类型</span>
+              <select id="dialect">
+                <option value="sqlite">SQLite（演示 / 本地文件）</option>
+                <option value="postgresql">PostgreSQL</option>
+                <option value="mysql">MySQL</option>
+              </select>
+            </label>
+            <div class="field-row" id="host-row">
+              <label class="field">
+                <span>地址</span>
+                <input id="host" placeholder="127.0.0.1" autocomplete="off">
+              </label>
+              <label class="field field-port">
+                <span>端口</span>
+                <input id="port" type="number" placeholder="5432" autocomplete="off">
+              </label>
+            </div>
+            <label class="field">
+              <span id="database-label">数据库文件 / 库名</span>
+              <input id="database" placeholder="./data/demo.db" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>只读账号 <em>· 只授 SELECT</em></span>
+              <input id="username" placeholder="readonly_user" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>密码</span>
+              <input id="password" type="password" placeholder="••••••••" autocomplete="new-password">
+            </label>
+            <p class="hint hint-warn">这是唯一真正的保险。SQL 守卫只降低误伤概率，不能替代数据库权限。</p>
+            <button type="button" class="btn btn-ghost btn-sm" id="use-demo">用演示库试一下（无需配置）</button>
+          </fieldset>
+
+          <fieldset class="group">
+            <legend><span class="step">2</span> AI 接口</legend>
+            <label class="field">
+              <span>接口地址 <em>· OpenAI 兼容</em></span>
+              <input id="ai_base_url" value="https://api.openai.com/v1" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>API Key <em>· 只留在服务端</em></span>
+              <input id="ai_api_key" type="password" placeholder="sk-..." autocomplete="off">
+            </label>
+            <label class="field">
+              <span>模型</span>
+              <input id="ai_model" value="gpt-4o-mini" autocomplete="off">
+            </label>
+
+            <div class="divider"></div>
+
+            <label class="field">
+              <span>脱敏样本行数 <em>· 0 = 关闭</em></span>
+              <input id="sample_rows" type="number" min="0" max="20" value="0">
+            </label>
+            <label class="field">
+              <span>单次最多返回行数</span>
+              <input id="max_rows" type="number" min="1" max="5000" value="200">
+            </label>
+            <label class="field">
+              <span>查询超时（秒）</span>
+              <input id="timeout_seconds" type="number" min="1" max="120" value="10">
+            </label>
+            <p class="hint">留空 API Key 并使用演示库，即可进入演示模式。</p>
+          </fieldset>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="test-btn">测试连接 <span aria-hidden="true">→</span></button>
+          <span id="connect-error" class="error-text" role="alert"></span>
+        </div>
+      </form>
+
+      <div id="connect-result" class="card result-card hidden">
+        <div class="result-head">
+          <div class="ok-icon" aria-hidden="true">✓</div>
+          <div>
+            <h2>已识别 <span id="table-count">0</span> 张表</h2>
+            <p id="connect-reminder" class="muted"></p>
+          </div>
+        </div>
+        <div id="table-chips" class="chips"></div>
+        <details class="schema-details">
+          <summary>看看会发给 AI 的 schema（前 1200 字）</summary>
+          <pre id="schema-preview"></pre>
+        </details>
+        <div class="result-actions">
+          <button type="button" class="btn btn-primary" id="go-ask">开始提问 <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 屏 2：问答 ============ -->
+    <section id="view-ask" class="view">
+      <div class="ask-head">
+        <div>
+          <h1>问点什么</h1>
+          <p class="sub" id="ask-sub">答案永远带三样东西：生成的 SQL、查询结果、用到的表。</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="switch-db">切换数据库</button>
+      </div>
+
+      <div class="ask-layout">
+        <div class="ask-main">
+          <form id="ask-form" class="ask-input-wrap">
+            <textarea id="question" rows="3" placeholder="例如：每个城市的订单数和销售额分别是多少？"></textarea>
+            <div class="ask-input-bar">
+              <span class="kbd-hint">Enter 发送 · Shift+Enter 换行</span>
+              <button type="submit" class="btn btn-primary" id="ask-btn">提问 <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+
+          <div class="examples">
+            <span>试试：</span>
+            <button type="button" class="example">每个城市的订单数和销售额</button>
+            <button type="button" class="example">最近 20 笔订单</button>
+            <button type="button" class="example">按品类统计库存</button>
+          </div>
+
+          <div id="answer" class="answer hidden">
+            <div id="answer-note" class="answer-note"></div>
+
+            <div class="answer-block">
+              <div class="block-head">
+                <h3><span class="badge">1</span> 生成的 SQL <em>· 可复制、可核对</em></h3>
+                <button type="button" class="btn btn-ghost btn-xs" id="copy-sql">复制 SQL</button>
+              </div>
+              <pre class="sql-block"><code id="generated-sql"></code></pre>
+            </div>
+
+            <div class="answer-block">
+              <div class="block-head">
+                <h3><span class="badge">2</span> 查询结果</h3>
+                <span id="row-info" class="muted"></span>
+              </div>
+              <div class="table-scroll"><table id="result-table"></table></div>
+            </div>
+
+            <div class="answer-block">
+              <div class="block-head">
+                <h3><span class="badge">3</span> 用到的表</h3>
+              </div>
+              <div id="tables-used" class="chips"></div>
+            </div>
+
+            <details class="schema-details">
+              <summary>本次发给 AI 的内容（只有 schema）</summary>
+              <pre id="schema-sent"></pre>
+            </details>
+          </div>
+
+          <div id="ask-error" class="card error-card hidden" role="alert"></div>
+        </div>
+
+        <aside class="ask-side">
+          <div class="side-card">
+            <h3>当前连接</h3>
+            <dl id="conn-summary"></dl>
+          </div>
+          <div class="side-card side-safe">
+            <h3>三层只读</h3>
+            <ol>
+              <li><strong>只读账号</strong><br><span>数据库侧只授 SELECT，唯一真正的保险</span></li>
+              <li><strong>SQL 守卫</strong><br><span>单条 SELECT 白名单，挡住看起来像查询的写入</span></li>
+              <li><strong>资源上限</strong><br><span>超时 + 行数上限 + 库表白名单</span></li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
